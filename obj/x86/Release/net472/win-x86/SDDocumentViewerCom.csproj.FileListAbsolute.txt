@@ -1,0 +1,17 @@
+D:\Works_VS\SDDocumentViewerCom\bin\x86\Release\net472\win-x86\wwwroot\controls\sddocumentviewercom\app.js
+D:\Works_VS\SDDocumentViewerCom\bin\x86\Release\net472\win-x86\wwwroot\controls\sddocumentviewercom\index.html
+D:\Works_VS\SDDocumentViewerCom\bin\x86\Release\net472\win-x86\wwwroot\css\styles.css
+D:\Works_VS\SDDocumentViewerCom\bin\x86\Release\net472\win-x86\runtimes\win-x86\native\WebView2Loader.dll
+D:\Works_VS\SDDocumentViewerCom\bin\x86\Release\net472\win-x86\SDDocumentViewerCom.dll
+D:\Works_VS\SDDocumentViewerCom\bin\x86\Release\net472\win-x86\SDDocumentViewerCom.pdb
+D:\Works_VS\SDDocumentViewerCom\bin\x86\Release\net472\win-x86\Microsoft.Web.WebView2.Core.dll
+D:\Works_VS\SDDocumentViewerCom\bin\x86\Release\net472\win-x86\Microsoft.Web.WebView2.WinForms.dll
+D:\Works_VS\SDDocumentViewerCom\bin\x86\Release\net472\win-x86\Microsoft.Web.WebView2.Wpf.dll
+D:\Works_VS\SDDocumentViewerCom\bin\x86\Release\net472\win-x86\Newtonsoft.Json.dll
+D:\Works_VS\SDDocumentViewerCom\bin\x86\Release\net472\win-x86\WebView2Loader.dll
+D:\Works_VS\SDDocumentViewerCom\obj\x86\Release\net472\win-x86\SDDocumentViewerCom.csproj.AssemblyReference.cache
+D:\Works_VS\SDDocumentViewerCom\obj\x86\Release\net472\win-x86\SDDocumentViewerCom.GeneratedMSBuildEditorConfig.editorconfig
+D:\Works_VS\SDDocumentViewerCom\obj\x86\Release\net472\win-x86\SDDocumentViewerCom.csproj.CoreCompileInputs.cache
+D:\Works_VS\SDDocumentViewerCom\obj\x86\Release\net472\win-x86\SDDocume.69835CE6.Up2Date
+D:\Works_VS\SDDocumentViewerCom\obj\x86\Release\net472\win-x86\SDDocumentViewerCom.dll
+D:\Works_VS\SDDocumentViewerCom\obj\x86\Release\net472\win-x86\SDDocumentViewerCom.pdb
