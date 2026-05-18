@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SD Document Viewer</title>
+
+    <!-- PDF.js library for PDF rendering -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+    <!-- Base styles -->
+    <link rel="stylesheet" href="../../css/styles.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f0f0;
+        }
+
+        .viewer-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            background: linear-gradient(to bottom, #ffffff, #f5f5f5);
+            border-bottom: 1px solid #d0d0d0;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 0 8px;
+            border-right: 1px solid #d0d0d0;
+        }
+
+        .toolbar-group:last-child {
+            border-right: none;
+        }
+
+        .toolbar button {
+            padding: 6px 10px;
+            border: 1px solid #c0c0c0;
+            border-radius: 4px;
+            background: linear-gradient(to bottom, #ffffff, #f0f0f0);
+            cursor: pointer;
+            font-size: 14px;
+            min-width: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .toolbar button:hover:not(:disabled) {
+            background: linear-gradient(to bottom, #e8f4fc, #d0e8f8);
+            border-color: #0078d4;
+        }
+
+        .toolbar button:active:not(:disabled) {
+            background: linear-gradient(to bottom, #c0d8e8, #b0c8d8);
+        }
+
+        .toolbar button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .toolbar input[type="number"] {
+            width: 60px;
+            padding: 4px 8px;
+            border: 1px solid #c0c0c0;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .toolbar select {
+            padding: 4px 8px;
+            border: 1px solid #c0c0c0;
+            border-radius: 4px;
+        }
+
+        .toolbar .page-info {
+            font-size: 13px;
+            color: #333;
+            white-space: nowrap;
+        }
+
+        /* Main viewer area */
+        .viewer-content {
+            flex: 1;
+            overflow: auto;
+            background-color: #808080;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+        }
+
+        /* Document canvas/container */
+        #documentContainer {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        #pdfCanvas {
+            display: block;
+        }
+
+        #imageViewer {
+            max-width: 100%;
+            display: none;
+        }
+
+        /* Text viewer */
+        #textViewer {
+            display: none;
+            width: 100%;
+            min-height: 100%;
+            padding: 20px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            text-align: left;
+            overflow: auto;
+        }
+
+        /* HTML viewer */
+        #htmlViewer {
+            display: none;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Video player */
+        #videoViewer {
+            display: none;
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        /* Adjust container for different content types */
+        #documentContainer.text-mode,
+        #documentContainer.html-mode {
+            width: 100%;
+            max-width: 900px;
+            min-height: calc(100vh - 150px);
+        }
+
+        #documentContainer.video-mode {
+            background-color: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Empty state */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #666;
+            font-size: 16px;
+        }
+
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            fill: #999;
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #0078d4;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Error message */
+        .error-toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #d32f2f;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 4px;
+            display: none;
+            z-index: 1001;
+        }
+
+        .error-toast.active {
+            display: block;
+        }
+
+        /* Status bar */
+        .status-bar {
+            padding: 4px 12px;
+            background: #f5f5f5;
+            border-top: 1px solid #d0d0d0;
+            font-size: 12px;
+            color: #666;
+            display: flex;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+    <div class="viewer-container">
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <!-- Navigation group -->
+            <div class="toolbar-group">
+                <button id="btnFirst" title="First Page" disabled>&#x23EE;</button>
+                <button id="btnPrev" title="Previous Page" disabled>&#x25C0;</button>
+                <input type="number" id="pageInput" value="1" min="1" disabled>
+                <span class="page-info">/ <span id="totalPages">0</span></span>
+                <button id="btnNext" title="Next Page" disabled>&#x25B6;</button>
+                <button id="btnLast" title="Last Page" disabled>&#x23ED;</button>
+            </div>
+
+            <!-- Zoom group -->
+            <div class="toolbar-group">
+                <button id="btnZoomOut" title="Zoom Out" disabled>&#x2212;</button>
+                <select id="zoomSelect" disabled>
+                    <option value="50">50%</option>
+                    <option value="75">75%</option>
+                    <option value="100" selected>100%</option>
+                    <option value="125">125%</option>
+                    <option value="150">150%</option>
+                    <option value="200">200%</option>
+                    <option value="fit-width">Fit Width</option>
+                    <option value="fit-page">Fit Page</option>
+                </select>
+                <button id="btnZoomIn" title="Zoom In" disabled>&#x2B;</button>
+            </div>
+
+            <!-- Actions group -->
+            <div class="toolbar-group">
+                <button id="btnPrint" title="Print" disabled>&#x1F5B6;</button>
+            </div>
+        </div>
+
+        <!-- Main content area -->
+        <div class="viewer-content" id="viewerContent">
+            <div class="empty-state" id="emptyState">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm4 18H6V4h7v5h5v11z"/>
+                </svg>
+                <span>No document loaded</span>
+            </div>
+            <div id="documentContainer" style="display: none;">
+                <canvas id="pdfCanvas"></canvas>
+                <img id="imageViewer" alt="Document">
+                <pre id="textViewer"></pre>
+                <iframe id="htmlViewer" sandbox="allow-same-origin allow-scripts"></iframe>
+                <video id="videoViewer" controls>
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+        </div>
+
+        <!-- Status bar -->
+        <div class="status-bar">
+            <span id="statusText">Ready</span>
+            <span id="documentInfo"></span>
+        </div>
+    </div>
+
+    <!-- Loading overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Error toast -->
+    <div class="error-toast" id="errorToast"></div>
+
+    <!-- Control JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>

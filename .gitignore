@@ -1,0 +1,24 @@
+# Build output
+bin/
+obj/
+
+# Environment / secrets
+.env
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docview
+
+# NuGet
+*.nupkg
+packages/
+
+# Logs
+*.log
+
+# OS
+Thumbs.db
+Desktop.ini

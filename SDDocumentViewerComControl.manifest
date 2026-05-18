@@ -1,0 +1,25 @@
+﻿<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <assemblyIdentity
+      name="SDDocumentViewerCom"
+      version="1.0.4.0"
+      processorArchitecture="x86"
+      type="win32"/>
+
+  <clrClass
+      clsid="{5DA7E3A6-8A4F-4905-8193-2B9B49A93534}"
+      progid="SDDocumentViewerCom.SDDocumentViewerComControl"
+      threadingModel="Apartment"
+      name="SDDocumentViewerCom.SDDocumentViewerComControl"
+      runtimeVersion="v4.0.30319">
+  </clrClass>
+
+  <file name="SDDocumentViewerCom.dll">
+     <typelib
+         tlbid="{671A2FE7-DF13-44EA-91F3-B85468230F9E}"
+         version="1.0"
+         helpdir=""
+         resourceid="0"
+         flags="HASDISKIMAGE"/>
+  </file>
+</assembly>
